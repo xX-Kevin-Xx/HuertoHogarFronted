@@ -1,0 +1,196 @@
+.delivery-date-picker {
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 30px;
+  background: white;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.picker-header {
+  text-align: center;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid #2E8B57;
+}
+
+.picker-header h2 {
+  color: #2E8B57;
+  margin-bottom: 10px;
+}
+
+.dates-container h3 {
+  color: #333;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.dates-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.date-option {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 20px;
+  border: 2px solid #e9ecef;
+  transition: all 0.3s ease;
+}
+
+.date-option:hover {
+  border-color: #2E8B57;
+  transform: translateY(-2px);
+}
+
+.date-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.date-header strong {
+  color: #2E8B57;
+  font-size: 1.1em;
+}
+
+.day {
+  color: #666;
+  font-style: italic;
+}
+
+.time-slots {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.time-slot-btn {
+  background: white;
+  border: 2px solid #2E8B57;
+  color: #2E8B57;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  flex: 1;
+  min-width: 120px;
+}
+
+.time-slot-btn:hover {
+  background: #2E8B57;
+  color: white;
+  transform: scale(1.05);
+}
+
+.time-slot-btn:active {
+  transform: scale(0.95);
+}
+
+.picker-actions {
+  text-align: center;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #e9ecef;
+}
+
+.cancel-btn {
+  background: #6c757d;
+  color: white;
+  padding: 12px 30px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.3s;
+}
+
+.cancel-btn:hover {
+  background: #5a6268;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .delivery-date-picker {
+    margin: 10px;
+    padding: 20px;
+  }
+  
+  .time-slots {
+    flex-direction: column;
+  }
+  
+  .time-slot-btn {
+    min-width: auto;
+  }
+  
+  .date-header {
+    flex-direction: column;
+    gap: 5px;
+    text-align: center;
+  }
+}
+
+.dates-container {
+  max-height: 400px; /* ajusta según tu diseño */
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+/* Scrollbar moderno y discreto */
+.dates-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dates-container::-webkit-scrollbar-thumb {
+  background-color: #2E8B57;
+  border-radius: 3px;
+}
+
+.dates-container::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+
+.time-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  position: relative;
+  z-index: 2; /* asegura que esté por encima del contenedor con scroll */
+}
+
+.time-slot-btn {
+  background-color: #2E8B57;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  position: relative;
+  z-index: 3;
+}
+
+.time-slot-btn:hover {
+  background-color: #3da76a;
+}
+
+.date-option {
+  pointer-events: auto;
+}
+
+.time-slot-btn.selected {
+  background-color: #1f6f45;
+  border: 2px solid #145c38;
+}
+
+.date-option.selected {
+  border: 2px solid #2E8B57;
+  background-color: #f3fff6;
+}

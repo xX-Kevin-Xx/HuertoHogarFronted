@@ -12,6 +12,7 @@ import UserProfile from './components/pages/UserProfile';
 import Products from './components/pages/Products';
 import Cart from './components/pages/Cart';
 import OrderConfirmation from './components/pages/OrderConfirmation';
+import DeliveryDatePicker from './components/pages/DeliveryDatePicker';
 import './App.css'
 
 function App() {
@@ -27,6 +28,9 @@ function App() {
   // ← NUEVOS ESTADOS PARA EL CARRITO
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [selectedDeliveryDate, setSelectedDeliveryDate] = useState(null);
 
   const filterProducts = (category) => {
     console.log(`Filtrando por: ${category}`);
@@ -146,7 +150,16 @@ function App() {
     return;
   }
   
-  // Crear nueva orden
+  // Mostrar selector de fecha si no hay una seleccionada
+  if (!selectedDeliveryDate) {
+  setShowDatePicker(true);
+  return;
+}
+
+// ✅ si ya hay fecha, proceder normalmente
+
+  
+  // Crear nueva orden con la fecha seleccionada
   const newOrder = {
     id: 'ORD' + Date.now(),
     date: new Date().toLocaleDateString('es-CL'),
@@ -154,21 +167,23 @@ function App() {
     items: [...cart],
     total: calculateTotal(),
     status: 'confirmado',
+    delivery: {
+      date: selectedDeliveryDate.date,
+      timeSlot: selectedDeliveryDate.timeSlot,
+      address: user.address || 'No especificada',
+      trackingNumber: 'HHT' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+      driver: {
+        name: 'Carlos Martínez',
+        phone: '+56 9 8765 4321',
+        vehicle: 'Camioneta Refrigerada - AB123CD'
+      }
+    },
     statusHistory: [
       { 
         status: 'confirmado', 
         date: new Date().toLocaleString('es-CL'), 
-        description: 'Pedido confirmado y recibido' 
-      },
-      { 
-        status: 'preparacion', 
-        date: new Date(Date.now() + 30*60000).toLocaleString('es-CL'), 
-        description: 'En preparación (estimado)' 
-      },
-      { 
-        status: 'encamino', 
-        date: new Date(Date.now() + 60*60000).toLocaleString('es-CL'), 
-        description: 'En camino (estimado)' 
+        description: 'Pedido confirmado y recibido',
+        icon: '✅'
       }
     ],
     customer: {
@@ -176,21 +191,101 @@ function App() {
       email: user.email,
       phone: user.phone || 'No especificado',
       address: user.address || 'No especificada'
-    },
-    estimatedDelivery: new Date(Date.now() + 90*60000).toLocaleString('es-CL')
+    }
   };
   
   setOrders(prev => [newOrder, ...prev]);
   setCurrentOrder(newOrder);
   
-  // Cerrar carrito y redirigir a confirmación
+  // Simular actualizaciones de estado automáticas
+  simulateOrderUpdates(newOrder.id);
+  
+  // Redirigir a confirmación y resetear fecha
   setIsCartOpen(false);
+  setShowDatePicker(false);
+  setSelectedDeliveryDate(null);
   setCurrentPage('order-confirmation');
   
   // Limpiar carrito
   clearCart();
-  
-  console.log('Nueva orden creada:', newOrder);
+};
+
+const handleDateSelection = (deliveryInfo) => {
+  setSelectedDeliveryDate(deliveryInfo);
+  setShowDatePicker(false);
+  setIsCartOpen(true);
+};
+
+
+const handleCancelDateSelection = () => {
+  setShowDatePicker(false);
+  setIsCartOpen(true); // Volver al carrito
+};
+
+// Simular actualizaciones de estado del pedido
+const simulateOrderUpdates = (orderId) => {
+  // Preparación (30 segundos después)
+  setTimeout(() => {
+    setOrders(prev => prev.map(order => 
+      order.id === orderId 
+        ? {
+            ...order,
+            status: 'preparacion',
+            statusHistory: [
+              ...order.statusHistory,
+              { 
+                status: 'preparacion', 
+                date: new Date().toLocaleString('es-CL'), 
+                description: 'Tu pedido está en preparación',
+                icon: '👨‍🍳'
+              }
+            ]
+          }
+        : order
+    ));
+  }, 30000);
+
+  // En camino (1 minuto después)
+  setTimeout(() => {
+    setOrders(prev => prev.map(order => 
+      order.id === orderId 
+        ? {
+            ...order,
+            status: 'encamino',
+            statusHistory: [
+              ...order.statusHistory,
+              { 
+                status: 'encamino', 
+                date: new Date().toLocaleString('es-CL'), 
+                description: 'Tu pedido está en camino',
+                icon: '🚚'
+              }
+            ]
+          }
+        : order
+    ));
+  }, 60000);
+
+  // Entregado (1.5 minutos después)
+  setTimeout(() => {
+    setOrders(prev => prev.map(order => 
+      order.id === orderId 
+        ? {
+            ...order,
+            status: 'entregado',
+            statusHistory: [
+              ...order.statusHistory,
+              { 
+                status: 'entregado', 
+                date: new Date().toLocaleString('es-CL'), 
+                description: '¡Pedido entregado!',
+                icon: '🏠'
+              }
+            ]
+          }
+        : order
+    ));
+  }, 90000);
 };
 
   // --- Renderizado de contenido según currentPage (ya no usamos "returns" tempranos) ---
@@ -488,22 +583,33 @@ function App() {
 
   // --- RETURN PRINCIPAL: contenido + carrito (si está abierto) ---
   return (
-    <div>
-      {renderContent()}
+  <div>
+    {renderContent()}
 
-      {/* ← Carrito: renderizado global para que abra desde cualquier página */}
-      {isCartOpen && (
-        <Cart 
-          cart={cart}
-          onUpdateQuantity={updateQuantity}
-          onRemoveFromCart={removeFromCart}
-          onClearCart={clearCart}
-          onCloseCart={() => setIsCartOpen(false)}
-          onCheckout={handleCheckout}
+    {/* ← Carrito: renderizado global */}
+    {isCartOpen && (
+      <Cart 
+        cart={cart}
+        onUpdateQuantity={updateQuantity}
+        onRemoveFromCart={removeFromCart}
+        onClearCart={clearCart}
+        onCloseCart={() => setIsCartOpen(false)}
+        onCheckout={handleCheckout} // ← Ahora abre el date picker primero
+        selectedDeliveryDate={selectedDeliveryDate}
+      />
+    )}
+
+    {/* ← Selector de fecha de entrega */}
+    {showDatePicker && (
+      <div className="modal-overlay">
+        <DeliveryDatePicker 
+          onDateSelect={handleDateSelection}
+          onCancel={handleCancelDateSelection}
         />
-      )}
-    </div>
-  )
+      </div>
+    )}
+  </div>
+);
 }
 
 export default App
