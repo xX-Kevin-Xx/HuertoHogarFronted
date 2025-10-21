@@ -13,6 +13,11 @@ import Products from './components/pages/Products';
 import Cart from './components/pages/Cart';
 import OrderConfirmation from './components/pages/OrderConfirmation';
 import DeliveryDatePicker from './components/pages/DeliveryDatePicker';
+import { useLocation } from "react-router-dom";
+import OrderReceipt from "./components/pages/OrderReceipt";
+import OrderTracking from "./components/pages/OrderTracking";
+import ProductReviews from "./components/pages/ProductReviews";
+import ReviewsPage from './components/pages/ReviewsPage';
 import './App.css'
 
 function App() {
@@ -137,156 +142,134 @@ function App() {
     setIsCartOpen(false);
   };
 
+  // --- MANEJO DE CHECKOUT Y ENTREGA ---
+
+  // Cuando el usuario presiona "Finalizar Compra"
   const handleCheckout = () => {
-  if (cart.length === 0) {
-    alert('Tu carrito está vacío');
-    return;
-  }
-  
-  if (!user) {
-    alert('Por favor inicia sesión para finalizar tu compra');
-    setCurrentPage('auth');
-    setIsCartOpen(false);
-    return;
-  }
-  
-  // Mostrar selector de fecha si no hay una seleccionada
-  if (!selectedDeliveryDate) {
-  setShowDatePicker(true);
-  return;
-}
-
-// ✅ si ya hay fecha, proceder normalmente
-
-  
-  // Crear nueva orden con la fecha seleccionada
-  const newOrder = {
-    id: 'ORD' + Date.now(),
-    date: new Date().toLocaleDateString('es-CL'),
-    time: new Date().toLocaleTimeString('es-CL'),
-    items: [...cart],
-    total: calculateTotal(),
-    status: 'confirmado',
-    delivery: {
-      date: selectedDeliveryDate.date,
-      timeSlot: selectedDeliveryDate.timeSlot,
-      address: user.address || 'No especificada',
-      trackingNumber: 'HHT' + Math.random().toString(36).substr(2, 9).toUpperCase(),
-      driver: {
-        name: 'Carlos Martínez',
-        phone: '+56 9 8765 4321',
-        vehicle: 'Camioneta Refrigerada - AB123CD'
-      }
-    },
-    statusHistory: [
-      { 
-        status: 'confirmado', 
-        date: new Date().toLocaleString('es-CL'), 
-        description: 'Pedido confirmado y recibido',
-        icon: '✅'
-      }
-    ],
-    customer: {
-      name: user.name,
-      email: user.email,
-      phone: user.phone || 'No especificado',
-      address: user.address || 'No especificada'
+    // Si aún no seleccionó fecha, mostrar el selector
+    if (!selectedDeliveryDate) {
+      setIsCartOpen(false);
+      setShowDatePicker(true);
+      return;
     }
+
+    // Si ya hay una fecha seleccionada, crear el pedido
+    const orderData = {
+      id: Date.now(),
+      user: { name: user?.name || "Cliente HuertoHogar" },
+      deliveryDate: selectedDeliveryDate.date,
+      deliveryTime: selectedDeliveryDate.timeSlot,
+      total: calculateTotal(),
+      status: "pendiente",
+      statusHistory: [
+        {
+          status: "pendiente",
+          date: new Date().toLocaleString('es-CL'),
+          description: "Tu pedido ha sido recibido",
+          icon: "🧺"
+        }
+      ]
+    };
+
+    // Guardar el pedido y limpiar carrito
+    setOrders(prev => [...prev, orderData]);
+    setCurrentOrder(orderData);
+    clearCart();
+    setShowDatePicker(false);
+    setSelectedDeliveryDate(null);
+
+    // 🔽 ANTES: mostraba seguimiento directo
+    // setCurrentPage("order-confirmation");
+
+    // ✅ AHORA: muestra la boleta digital primero
+    setCurrentPage("order-receipt");
+
+    // Simular las actualizaciones en tiempo real
+    simulateOrderUpdates(orderData.id);
   };
-  
-  setOrders(prev => [newOrder, ...prev]);
-  setCurrentOrder(newOrder);
-  
-  // Simular actualizaciones de estado automáticas
-  simulateOrderUpdates(newOrder.id);
-  
-  // Redirigir a confirmación y resetear fecha
-  setIsCartOpen(false);
-  setShowDatePicker(false);
-  setSelectedDeliveryDate(null);
-  setCurrentPage('order-confirmation');
-  
-  // Limpiar carrito
-  clearCart();
-};
-
-const handleDateSelection = (deliveryInfo) => {
-  setSelectedDeliveryDate(deliveryInfo);
-  setShowDatePicker(false);
-  setIsCartOpen(true);
-};
 
 
-const handleCancelDateSelection = () => {
-  setShowDatePicker(false);
-  setIsCartOpen(true); // Volver al carrito
-};
+  // Cuando el usuario elige una fecha/hora
+  const handleDateSelection = (deliveryInfo) => {
+    setSelectedDeliveryDate(deliveryInfo);
+    setShowDatePicker(false);
+    setIsCartOpen(true);
+  };
 
-// Simular actualizaciones de estado del pedido
-const simulateOrderUpdates = (orderId) => {
-  // Preparación (30 segundos después)
-  setTimeout(() => {
-    setOrders(prev => prev.map(order => 
-      order.id === orderId 
-        ? {
+  // Si cancela el selector de fecha
+  const handleCancelDateSelection = () => {
+    setShowDatePicker(false);
+    setIsCartOpen(true);
+  };
+
+  // --- SEGUIMIENTO AUTOMÁTICO DE ESTADOS ---
+  const simulateOrderUpdates = (orderId) => {
+    // Preparación (10 segundos)
+    setTimeout(() => {
+      setOrders(prev => prev.map(order =>
+        order.id === orderId
+          ? {
             ...order,
             status: 'preparacion',
             statusHistory: [
               ...order.statusHistory,
-              { 
-                status: 'preparacion', 
-                date: new Date().toLocaleString('es-CL'), 
+              {
+                status: 'preparacion',
+                date: new Date().toLocaleString('es-CL'),
                 description: 'Tu pedido está en preparación',
                 icon: '👨‍🍳'
               }
             ]
           }
-        : order
-    ));
-  }, 30000);
+          : order
+      ));
+    }, 10000);
 
-  // En camino (1 minuto después)
-  setTimeout(() => {
-    setOrders(prev => prev.map(order => 
-      order.id === orderId 
-        ? {
+    // En camino (20 segundos)
+    setTimeout(() => {
+      setOrders(prev => prev.map(order =>
+        order.id === orderId
+          ? {
             ...order,
             status: 'encamino',
             statusHistory: [
               ...order.statusHistory,
-              { 
-                status: 'encamino', 
-                date: new Date().toLocaleString('es-CL'), 
+              {
+                status: 'encamino',
+                date: new Date().toLocaleString('es-CL'),
                 description: 'Tu pedido está en camino',
                 icon: '🚚'
               }
             ]
           }
-        : order
-    ));
-  }, 60000);
+          : order
+      ));
+    }, 20000);
 
-  // Entregado (1.5 minutos después)
-  setTimeout(() => {
-    setOrders(prev => prev.map(order => 
-      order.id === orderId 
-        ? {
+    // Entregado (30 segundos)
+    setTimeout(() => {
+      setOrders(prev => prev.map(order =>
+        order.id === orderId
+          ? {
             ...order,
             status: 'entregado',
             statusHistory: [
               ...order.statusHistory,
-              { 
-                status: 'entregado', 
-                date: new Date().toLocaleString('es-CL'), 
+              {
+                status: 'entregado',
+                date: new Date().toLocaleString('es-CL'),
                 description: '¡Pedido entregado!',
                 icon: '🏠'
               }
             ]
           }
-        : order
-    ));
-  }, 90000);
-};
+          : order
+      ));
+    }, 30000);
+  };
+
+  const [selectedProductForReview, setSelectedProductForReview] = useState(null);
+
 
   // --- Renderizado de contenido según currentPage (ya no usamos "returns" tempranos) ---
   const renderContent = () => {
@@ -323,13 +306,41 @@ const simulateOrderUpdates = (orderId) => {
     }
 
     if (currentPage === 'order-confirmation') {
-    return (
-      <OrderConfirmation
-        order={currentOrder}
-        onBackToHome={() => setCurrentPage('home')}
-      />
-    );
-  }
+      return (
+        <OrderConfirmation
+          order={currentOrder}
+          onBackToHome={() => setCurrentPage('home')}
+        />
+      );
+    }
+
+    if (currentPage === 'order-receipt') {
+      return (
+        <OrderReceipt
+          orderData={currentOrder}
+          onTrackOrder={() => setCurrentPage('order-tracking')}
+          onBackToHome={() => setCurrentPage('home')}
+        />
+      );
+    }
+
+    if (currentPage === 'order-tracking') {
+      return (
+        <OrderTracking
+          orderData={currentOrder}
+          onBackToHome={() => setCurrentPage('home')}
+        />
+      );
+    }
+
+    if (currentPage === 'reviews') {
+  return (
+    <ReviewsPage
+      product={selectedProductForReview}
+      onBackToHome={() => setCurrentPage('home')}
+    />
+  );
+}
 
     // Default: home
     return (
@@ -501,6 +512,19 @@ const simulateOrderUpdates = (orderId) => {
                 })}>
                   Agregar al Carrito
                 </button>
+                <button
+                  className="review-btn"
+                  onClick={() => {
+                    setSelectedProductForReview({
+                      id: 'FR001',
+                      name: 'Manzanas Fuji',
+                      image: manzanaFuji
+                    });
+                    setCurrentPage('reviews');
+                  }}
+                >
+                  Ver Reseñas
+                </button>
               </div>
             </div>
             <div className="product-card">
@@ -520,6 +544,20 @@ const simulateOrderUpdates = (orderId) => {
                 })}>
                   Agregar al Carrito
                 </button>
+                <button
+                  className="review-btn"
+                  onClick={() => {
+                    setSelectedProductForReview({
+                      id: 'FR002',
+                      name: 'Naranjas Valencia',
+                      image: naranjaValencia
+                    });
+                    setCurrentPage('reviews');
+                  }}
+                >
+                  Ver Reseñas
+                </button>
+
               </div>
             </div>
             <div className="product-card">
@@ -539,6 +577,19 @@ const simulateOrderUpdates = (orderId) => {
                   image: zanahorias
                 })}>
                   Agregar al Carrito
+                </button>
+                <button
+                  className="review-btn"
+                  onClick={() => {
+                    setSelectedProductForReview({
+                      id: 'VR001',
+                      name: 'Zanahorias Orgánicas',
+                      image: zanahorias
+                    });
+                    setCurrentPage('reviews');
+                  }}
+                >
+                  Ver Reseñas
                 </button>
               </div>
             </div>
@@ -583,33 +634,33 @@ const simulateOrderUpdates = (orderId) => {
 
   // --- RETURN PRINCIPAL: contenido + carrito (si está abierto) ---
   return (
-  <div>
-    {renderContent()}
+    <div>
+      {renderContent()}
 
-    {/* ← Carrito: renderizado global */}
-    {isCartOpen && (
-      <Cart 
-        cart={cart}
-        onUpdateQuantity={updateQuantity}
-        onRemoveFromCart={removeFromCart}
-        onClearCart={clearCart}
-        onCloseCart={() => setIsCartOpen(false)}
-        onCheckout={handleCheckout} // ← Ahora abre el date picker primero
-        selectedDeliveryDate={selectedDeliveryDate}
-      />
-    )}
-
-    {/* ← Selector de fecha de entrega */}
-    {showDatePicker && (
-      <div className="modal-overlay">
-        <DeliveryDatePicker 
-          onDateSelect={handleDateSelection}
-          onCancel={handleCancelDateSelection}
+      {/* ← Carrito: renderizado global */}
+      {isCartOpen && (
+        <Cart
+          cart={cart}
+          onUpdateQuantity={updateQuantity}
+          onRemoveFromCart={removeFromCart}
+          onClearCart={clearCart}
+          onCloseCart={() => setIsCartOpen(false)}
+          onCheckout={handleCheckout} // ← Ahora abre el date picker primero
+          selectedDeliveryDate={selectedDeliveryDate}
         />
-      </div>
-    )}
-  </div>
-);
+      )}
+
+      {/* ← Selector de fecha de entrega */}
+      {showDatePicker && (
+        <div className="modal-overlay">
+          <DeliveryDatePicker
+            onDateSelect={handleDateSelection}
+            onCancel={handleCancelDateSelection}
+          />
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default App
