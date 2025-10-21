@@ -1,0 +1,509 @@
+import { useState } from 'react'
+import logo from './assets/images/Huerto Hogar 1.png';
+import frutasFrescas from './assets/images/Categorias/frutas frescas.png';
+import verdurasOrganicas from './assets/images/Categorias/verduras organicas.png';
+import productoOrganico from './assets/images/Categorias/producto organico.jpg';
+import lacteos from './assets/images/Categorias/lacteos.avif';
+import manzanaFuji from './assets/images/Productos/manzana fuji.webp';
+import naranjaValencia from './assets/images/Productos/naranja valencia.jpg';
+import zanahorias from './assets/images/Productos/zanahorias.webp';
+import Auth from './components/pages/Auth';
+import UserProfile from './components/pages/UserProfile';
+import Products from './components/pages/Products';
+import Cart from './components/pages/Cart';
+import OrderConfirmation from './components/pages/OrderConfirmation';
+import './App.css'
+
+function App() {
+  const [count, setCount] = useState(0)
+  const [currentPage, setCurrentPage] = useState('home');
+  const [user, setUser] = useState(null);
+
+  // ← NUEVOS ESTADOS PARA PEDIDOS
+  const [orders, setOrders] = useState([]);
+  const [currentOrder, setCurrentOrder] = useState(null);
+  const [checkoutStep, setCheckoutStep] = useState('cart');
+
+  // ← NUEVOS ESTADOS PARA EL CARRITO
+  const [cart, setCart] = useState([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+
+  const filterProducts = (category) => {
+    console.log(`Filtrando por: ${category}`);
+  }
+
+  // Función para manejar login exitoso
+  const handleLoginSuccess = (userData) => {
+    setUser(userData);
+    setCurrentPage('home');
+  };
+
+  // Función para manejar registro exitoso  
+  const handleRegisterSuccess = (userData) => {
+    setUser(userData);
+    setCurrentPage('home');
+  };
+
+  // Función para cerrar sesión
+  const handleLogout = () => {
+    setUser(null);
+  };
+
+  const handleUpdateProfile = (updatedUserData) => {
+    setUser(updatedUserData);
+  };
+
+  // Estados para filtrado
+  const [selectedCategory, setSelectedCategory] = useState('Todos');
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // ← NUEVO: Estado para categoría preseleccionada
+  const [preselectedCategory, setPreselectedCategory] = useState('Todos');
+
+  const handleCategoryClick = (category) => {
+    setPreselectedCategory(category);
+    setCurrentPage('products');
+  };
+
+  // --- FUNCIONES DEL CARRITO (DEBEN ESTAR DEFINIDAS ANTES DE RENDERIZAR) ---
+  // Agregar producto al carrito
+  const addToCart = (product) => {
+    if (!product) return;
+
+    setCart(prevCart => {
+      const existingItem = prevCart.find(item => item.id === product.id);
+
+      if (existingItem) {
+        // Si ya existe, aumentar cantidad
+        return prevCart.map(item =>
+          item.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      } else {
+        // Si no existe, agregar nuevo item
+        return [...prevCart, {
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          unit: product.unit,
+          image: product.image,
+          quantity: 1
+        }];
+      }
+    });
+
+    console.log(`Producto ${product.name} agregado al carrito`);
+  };
+
+  // Eliminar producto del carrito
+  const removeFromCart = (productId) => {
+    setCart(prevCart => prevCart.filter(item => item.id !== productId));
+  };
+
+  // Modificar cantidad de producto
+  const updateQuantity = (productId, newQuantity) => {
+    if (newQuantity < 1) {
+      removeFromCart(productId);
+      return;
+    }
+
+    setCart(prevCart =>
+      prevCart.map(item =>
+        item.id === productId
+          ? { ...item, quantity: newQuantity }
+          : item
+      )
+    );
+  };
+
+  // Calcular total del carrito
+  const calculateTotal = () => {
+    return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+  };
+
+  // Calcular cantidad total de items
+  const calculateTotalItems = () => {
+    return cart.reduce((total, item) => total + item.quantity, 0);
+  };
+
+  // Vaciar carrito
+  const clearCart = () => {
+    setCart([]);
+    setIsCartOpen(false);
+  };
+
+  const handleCheckout = () => {
+  if (cart.length === 0) {
+    alert('Tu carrito está vacío');
+    return;
+  }
+  
+  if (!user) {
+    alert('Por favor inicia sesión para finalizar tu compra');
+    setCurrentPage('auth');
+    setIsCartOpen(false);
+    return;
+  }
+  
+  // Crear nueva orden
+  const newOrder = {
+    id: 'ORD' + Date.now(),
+    date: new Date().toLocaleDateString('es-CL'),
+    time: new Date().toLocaleTimeString('es-CL'),
+    items: [...cart],
+    total: calculateTotal(),
+    status: 'confirmado',
+    statusHistory: [
+      { 
+        status: 'confirmado', 
+        date: new Date().toLocaleString('es-CL'), 
+        description: 'Pedido confirmado y recibido' 
+      },
+      { 
+        status: 'preparacion', 
+        date: new Date(Date.now() + 30*60000).toLocaleString('es-CL'), 
+        description: 'En preparación (estimado)' 
+      },
+      { 
+        status: 'encamino', 
+        date: new Date(Date.now() + 60*60000).toLocaleString('es-CL'), 
+        description: 'En camino (estimado)' 
+      }
+    ],
+    customer: {
+      name: user.name,
+      email: user.email,
+      phone: user.phone || 'No especificado',
+      address: user.address || 'No especificada'
+    },
+    estimatedDelivery: new Date(Date.now() + 90*60000).toLocaleString('es-CL')
+  };
+  
+  setOrders(prev => [newOrder, ...prev]);
+  setCurrentOrder(newOrder);
+  
+  // Cerrar carrito y redirigir a confirmación
+  setIsCartOpen(false);
+  setCurrentPage('order-confirmation');
+  
+  // Limpiar carrito
+  clearCart();
+  
+  console.log('Nueva orden creada:', newOrder);
+};
+
+  // --- Renderizado de contenido según currentPage (ya no usamos "returns" tempranos) ---
+  const renderContent = () => {
+    if (currentPage === 'auth') {
+      return (
+        <Auth
+          onBackToHome={() => setCurrentPage('home')}
+          onLoginSuccess={handleLoginSuccess}
+          onRegisterSuccess={handleRegisterSuccess}
+        />
+      );
+    }
+
+    if (currentPage === 'profile') {
+      return (
+        <UserProfile
+          user={user}
+          onBackToHome={() => setCurrentPage('home')}
+          onUpdateProfile={setUser} // ← Para actualizar datos
+        />
+      );
+    }
+
+    if (currentPage === 'products') {
+      return (
+        <Products
+          onBackToHome={() => setCurrentPage('home')}
+          onAddToCart={addToCart}
+          initialCategory={preselectedCategory}
+          onOpenCart={() => setIsCartOpen(true)}
+          cartItemsCount={calculateTotalItems()}
+        />
+      );
+    }
+
+    if (currentPage === 'order-confirmation') {
+    return (
+      <OrderConfirmation
+        order={currentOrder}
+        onBackToHome={() => setCurrentPage('home')}
+      />
+    );
+  }
+
+    // Default: home
+    return (
+      <>
+        <header>
+          <div className="container">
+            <div className="header-top">
+              <nav>
+                <ul>
+                  <li><a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage('home'); }}>Inicio</a></li>
+                  <li>
+                    <a
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setCurrentPage('products');
+                      }}
+                    >
+                      Productos
+                    </a>
+                  </li>
+                  <li><a href="#">Sobre Nosotros</a></li>
+                  <li><a href="#">Contacto</a></li>
+                  <li
+                    className="cart-icon"
+                    onClick={() => setIsCartOpen(true)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <i className="fas fa-shopping-cart"></i>
+                    <span className="cart-count">{calculateTotalItems()}</span>
+                  </li>
+                  <li>
+                    {user ? (
+                      <div className="user-menu">
+                        <span className="user-link">
+                          <i className="fas fa-user"></i>
+                          <span>Hola, {user.name}</span>
+                        </span>
+                        <div className="user-dropdown">
+                          <button className="dropdown-item" onClick={() => setCurrentPage('profile')}>
+                            Mi Perfil
+                          </button>
+                          <button className="dropdown-item" onClick={handleLogout}>
+                            Cerrar Sesión
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <a href="#" className="user-link" onClick={(e) => {
+                        e.preventDefault();
+                        setCurrentPage('auth');
+                      }}>
+                        <i className="fas fa-user"></i>
+                        <span>Cuenta</span>
+                      </a>
+                    )}
+                  </li>
+                </ul>
+              </nav>
+            </div>
+
+            <div className="logo-main">
+              <img
+                src={logo}
+                alt="HuertoHogar - Del campo al hogar"
+                className="logo-img"
+              />
+            </div>
+          </div>
+        </header>
+
+        <section className="hero">
+          <div className="hero-content">
+            <h1>Frescura del campo a tu hogar</h1>
+            <p>Descubre la mejor selección de frutas, verduras y productos orgánicos</p>
+            <a
+              href="#"
+              className="btn"
+              onClick={(e) => {
+                e.preventDefault();
+                setCurrentPage('products');
+              }}
+            >
+              Ver Productos
+            </a>
+          </div>
+        </section>
+
+        {/* Categorías clickeables */}
+        <section className="categories container">
+          <h2 className="section-title">Nuestras Categorías</h2>
+          <div className="category-grid">
+            <div
+              className="category-card"
+              onClick={() => handleCategoryClick('Frutas Frescas')}
+            >
+              <div
+                className="category-img"
+                style={{ backgroundImage: `url(${frutasFrescas})` }}
+              ></div>
+              <div className="category-info">
+                <h3>Frutas Frescas</h3>
+                <p>Selección de las mejores frutas de temporada</p>
+              </div>
+            </div>
+
+            <div
+              className="category-card"
+              onClick={() => handleCategoryClick('Verduras Orgánicas')}
+            >
+              <div
+                className="category-img"
+                style={{ backgroundImage: `url(${verdurasOrganicas})` }}
+              ></div>
+              <div className="category-info">
+                <h3>Verduras Orgánicas</h3>
+                <p>Cultivadas sin pesticidas ni químicos</p>
+              </div>
+            </div>
+
+            <div
+              className="category-card"
+              onClick={() => handleCategoryClick('Productos Orgánicos')}
+            >
+              <div
+                className="category-img"
+                style={{ backgroundImage: `url(${productoOrganico})` }}
+              ></div>
+              <div className="category-info">
+                <h3>Productos Orgánicos</h3>
+                <p>Ingredientes naturales y procesados responsablemente</p>
+              </div>
+            </div>
+
+            <div
+              className="category-card"
+              onClick={() => handleCategoryClick('Productos Lácteos')}
+            >
+              <div
+                className="category-img"
+                style={{ backgroundImage: `url(${lacteos})` }}
+              ></div>
+              <div className="category-info">
+                <h3>Productos Lácteos</h3>
+                <p>Leche, yogures y derivados de granjas locales</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="featured-products container">
+          <h2 className="section-title">Productos Destacados</h2>
+          <div className="product-grid">
+            <div className="product-card">
+              <div
+                className="product-img"
+                style={{ backgroundImage: `url(${manzanaFuji})` }}
+              ></div>
+              <div className="product-info">
+                <h3>Manzanas Fuji</h3>
+                <div className="product-price">$1,200 CLP/kg</div>
+                <p className="product-description">Crujientes y dulces, cultivadas en El Manzano Region de O'Higgins. Perfectas para niños y adultos.</p>
+                <button className="add-to-cart" onClick={() => addToCart({
+                  id: 'FR001',
+                  name: 'Manzanas Fuji',
+                  price: 1200,
+                  unit: 'kg',
+                  image: manzanaFuji
+                })}>
+                  Agregar al Carrito
+                </button>
+              </div>
+            </div>
+            <div className="product-card">
+              <div
+                className="product-img"
+                style={{ backgroundImage: `url(${naranjaValencia})` }}
+              ></div><div className="product-info">
+                <h3>Naranjas Valencia</h3>
+                <div className="product-price">$1,000 CLP/kg</div>
+                <p className="product-description">Jugosas y ricas en vitamina C, ideales para hacer jugo o para consumo inmediato.</p>
+                <button className="add-to-cart" onClick={() => addToCart({
+                  id: 'FR002',
+                  name: 'Naranjas Valencia',
+                  price: 1000,
+                  unit: 'kg',
+                  image: naranjaValencia
+                })}>
+                  Agregar al Carrito
+                </button>
+              </div>
+            </div>
+            <div className="product-card">
+              <div
+                className="product-img"
+                style={{ backgroundImage: `url(${zanahorias})` }}
+              ></div>
+              <div className="product-info">
+                <h3>Zanahorias Orgánicas</h3>
+                <div className="product-price">$900 CLP/kg</div>
+                <p className="product-description">Cultivadas sin pesticidas en Melipilla. Excelente fuente de vitamina A y fibra.</p>
+                <button className="add-to-cart" onClick={() => addToCart({
+                  id: 'VR001',
+                  name: 'Zanahorias Orgánicas',
+                  price: 900,
+                  unit: 'kg',
+                  image: zanahorias
+                })}>
+                  Agregar al Carrito
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer>
+          <div className="container footer-content">
+            <div className="footer-section">
+              <h3>HuertoHogar</h3>
+              <p>Conectamos a las familias chilenas con el campo, promoviendo un estilo de vida saludable y sostenible.</p>
+              <div className="social-icons">
+                <a href="#"><i className="fab fa-facebook"></i></a>
+                <a href="#"><i className="fab fa-instagram"></i></a>
+                <a href="#"><i className="fab fa-twitter"></i></a>
+                <a href="#"><i className="fab fa-whatsapp"></i></a>
+              </div>
+            </div>
+            <div className="footer-section">
+              <h3>Enlaces Rápidos</h3>
+              <ul>
+                <li><a href="#">Inicio</a></li>
+                <li><a href="#">Productos</a></li>
+                <li><a href="#">Sobre Nosotros</a></li>
+                <li><a href="#">Contacto</a></li>
+              </ul>
+            </div>
+            <div className="footer-section">
+              <h3>Contacto</h3>
+              <p><i className="fas fa-map-marker-alt"></i> Melipilla, Chile</p>
+              <p><i className="fas fa-phone"></i> +56 9 1234 5678</p>
+              <p><i className="fas fa-envelope"></i> info@huertohogar.cl</p>
+            </div>
+          </div>
+          <div className="copyright container">
+            <p>&copy; 2025 HuertoHogar - Todos los derechos reservados</p>
+          </div>
+        </footer>
+      </>
+    );
+  };
+
+  // --- RETURN PRINCIPAL: contenido + carrito (si está abierto) ---
+  return (
+    <div>
+      {renderContent()}
+
+      {/* ← Carrito: renderizado global para que abra desde cualquier página */}
+      {isCartOpen && (
+        <Cart 
+          cart={cart}
+          onUpdateQuantity={updateQuantity}
+          onRemoveFromCart={removeFromCart}
+          onClearCart={clearCart}
+          onCloseCart={() => setIsCartOpen(false)}
+          onCheckout={handleCheckout}
+        />
+      )}
+    </div>
+  )
+}
+
+export default App
