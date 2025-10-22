@@ -1,0 +1,48 @@
+.about-page {
+  padding: 20px;
+  background-color: #f9fff9;
+  min-height: 100vh;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  color: #2e8b57;
+  font-size: 16px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.about-section {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.about-section h2 {
+  color: #2e8b57;
+  margin-bottom: 10px;
+}
+
+.about-section p {
+  color: #555;
+  max-width: 700px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+.map-section {
+  text-align: center;
+}
+
+.map-section h3 {
+  color: #2e8b57;
+  margin-bottom: 15px;
+}
+
+.map {
+  height: 500px;
+  width: 100%;
+  border-radius: 15px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}

@@ -130,7 +130,7 @@ const productsData = [
   }
 ];
 
-const Products = ({ onBackToHome, onAddToCart, initialCategory, onOpenCart, cartItemsCount }) => {
+const Products = ({ onBackToHome, onAddToCart, initialCategory, onOpenCart, cartItemsCount, onOpenReviews }) => {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -221,6 +221,7 @@ const Products = ({ onBackToHome, onAddToCart, initialCategory, onOpenCart, cart
                 </div>
                 <p className="product-origin">📍 Origen: {product.origin}</p>
                 <p className="product-description">{product.description}</p>
+
                 <button
                   className={`add-to-cart ${!product.availability ? 'disabled' : ''}`}
                   onClick={() => product.availability && onAddToCart(product)}
@@ -228,6 +229,22 @@ const Products = ({ onBackToHome, onAddToCart, initialCategory, onOpenCart, cart
                 >
                   {product.availability ? 'Agregar al Carrito' : 'Agotado'}
                 </button>
+                <button
+                  className="share-btn"
+                  onClick={() => alert(`🔗 Compartir producto: ${product.name}\n\nSimulación de compartir en redes 🌿`)}
+                >
+                  Compartir 🔗
+                </button>
+
+
+                {/* ✅ Botón corregido */}
+                <button
+                  className="review-btn"
+                  onClick={() => onOpenReviews(product)}
+                >
+                  ⭐ Ver Reseñas
+                </button>
+
               </div>
             </div>
           ))}

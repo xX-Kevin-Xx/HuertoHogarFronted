@@ -16,14 +16,18 @@ import DeliveryDatePicker from './components/pages/DeliveryDatePicker';
 import { useLocation } from "react-router-dom";
 import OrderReceipt from "./components/pages/OrderReceipt";
 import OrderTracking from "./components/pages/OrderTracking";
-import ProductReviews from "./components/pages/ProductReviews";
-import ReviewsPage from './components/pages/ReviewsPage';
+import ReviewsPage from "./components/pages/ReviewsPage"
+import Blog from "./components/pages/Blog";
+import AboutUs from "./components/pages/AboutUs";
 import './App.css'
 
 function App() {
   const [count, setCount] = useState(0)
   const [currentPage, setCurrentPage] = useState('home');
   const [user, setUser] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
+
 
   // ← NUEVOS ESTADOS PARA PEDIDOS
   const [orders, setOrders] = useState([]);
@@ -43,13 +47,13 @@ function App() {
 
   // Función para manejar login exitoso
   const handleLoginSuccess = (userData) => {
-    setUser(userData);
+    setUser({ ...userData, loyaltyPoints: userData.loyaltyPoints || 0 });
     setCurrentPage('home');
   };
 
   // Función para manejar registro exitoso  
   const handleRegisterSuccess = (userData) => {
-    setUser(userData);
+    setUser({ ...userData, loyaltyPoints: 0 });
     setCurrentPage('home');
   };
 
@@ -146,6 +150,12 @@ function App() {
 
   // Cuando el usuario presiona "Finalizar Compra"
   const handleCheckout = () => {
+    if (!user) {
+      alert("Por favor inicia sesión para completar tu compra.");
+      setIsCartOpen(false);
+      setCurrentPage("auth");
+      return;
+    }
     // Si aún no seleccionó fecha, mostrar el selector
     if (!selectedDeliveryDate) {
       setIsCartOpen(false);
@@ -174,6 +184,16 @@ function App() {
     // Guardar el pedido y limpiar carrito
     setOrders(prev => [...prev, orderData]);
     setCurrentOrder(orderData);
+    // Calcular puntos (1 punto por cada $1000 CLP gastados)
+    const earnedPoints = Math.floor(orderData.total / 1000);
+
+    // Sumar los puntos al usuario actual
+    setUser(prevUser => ({
+      ...prevUser,
+      loyaltyPoints: (prevUser?.loyaltyPoints || 0) + earnedPoints
+    }));
+
+    alert(`🎉 ¡Has ganado ${earnedPoints} puntos por tu compra!`);
     clearCart();
     setShowDatePicker(false);
     setSelectedDeliveryDate(null);
@@ -270,6 +290,18 @@ function App() {
 
   const [selectedProductForReview, setSelectedProductForReview] = useState(null);
 
+  const handleOpenReviews = (product) => {
+    setSelectedProduct(product);
+    setCurrentPage("reviews");
+  };
+
+  const handleViewReviews = (product) => {
+    setSelectedProduct(product);
+    setCurrentPage("reviews");
+  };
+
+
+
 
   // --- Renderizado de contenido según currentPage (ya no usamos "returns" tempranos) ---
   const renderContent = () => {
@@ -301,6 +333,7 @@ function App() {
           initialCategory={preselectedCategory}
           onOpenCart={() => setIsCartOpen(true)}
           cartItemsCount={calculateTotalItems()}
+          onOpenReviews={handleOpenReviews}
         />
       );
     }
@@ -333,13 +366,23 @@ function App() {
       );
     }
 
-    if (currentPage === 'reviews') {
-  return (
-    <ReviewsPage
-      product={selectedProductForReview}
-      onBackToHome={() => setCurrentPage('home')}
-    />
-  );
+    if (currentPage === "reviews" && selectedProduct) {
+      return (
+        <ReviewsPage
+          product={selectedProduct}
+          user={user}
+          onBackToHome={() => setCurrentPage("products")}
+          onLoginRedirect={() => setCurrentPage("auth")}
+        />
+      );
+    }
+
+    if (currentPage === "blog") {
+      return <Blog onBackToHome={() => setCurrentPage("home")} />;
+    }
+
+    if (currentPage === 'about') {
+  return <AboutUs onBackToHome={() => setCurrentPage('home')} />;
 }
 
     // Default: home
@@ -362,7 +405,19 @@ function App() {
                       Productos
                     </a>
                   </li>
-                  <li><a href="#">Sobre Nosotros</a></li>
+                  <li>
+                    <a
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setCurrentPage("blog");
+                      }}
+                    >
+                      Blog
+                    </a>
+                  </li>
+
+                  <li><a href="#" onClick={(e) => { e.preventDefault(); setCurrentPage('about'); }}>Sobre Nosotros</a></li>
                   <li><a href="#">Contacto</a></li>
                   <li
                     className="cart-icon"
@@ -512,19 +567,6 @@ function App() {
                 })}>
                   Agregar al Carrito
                 </button>
-                <button
-                  className="review-btn"
-                  onClick={() => {
-                    setSelectedProductForReview({
-                      id: 'FR001',
-                      name: 'Manzanas Fuji',
-                      image: manzanaFuji
-                    });
-                    setCurrentPage('reviews');
-                  }}
-                >
-                  Ver Reseñas
-                </button>
               </div>
             </div>
             <div className="product-card">
@@ -544,20 +586,6 @@ function App() {
                 })}>
                   Agregar al Carrito
                 </button>
-                <button
-                  className="review-btn"
-                  onClick={() => {
-                    setSelectedProductForReview({
-                      id: 'FR002',
-                      name: 'Naranjas Valencia',
-                      image: naranjaValencia
-                    });
-                    setCurrentPage('reviews');
-                  }}
-                >
-                  Ver Reseñas
-                </button>
-
               </div>
             </div>
             <div className="product-card">
@@ -578,19 +606,6 @@ function App() {
                 })}>
                   Agregar al Carrito
                 </button>
-                <button
-                  className="review-btn"
-                  onClick={() => {
-                    setSelectedProductForReview({
-                      id: 'VR001',
-                      name: 'Zanahorias Orgánicas',
-                      image: zanahorias
-                    });
-                    setCurrentPage('reviews');
-                  }}
-                >
-                  Ver Reseñas
-                </button>
               </div>
             </div>
           </div>
@@ -602,10 +617,18 @@ function App() {
               <h3>HuertoHogar</h3>
               <p>Conectamos a las familias chilenas con el campo, promoviendo un estilo de vida saludable y sostenible.</p>
               <div className="social-icons">
-                <a href="#"><i className="fab fa-facebook"></i></a>
-                <a href="#"><i className="fab fa-instagram"></i></a>
-                <a href="#"><i className="fab fa-twitter"></i></a>
-                <a href="#"><i className="fab fa-whatsapp"></i></a>
+                <a href="#" onClick={(e) => { e.preventDefault(); alert("🔗 Próximamente podrás seguirnos en Facebook 🌱"); }}>
+                  <i className="fab fa-facebook"></i>
+                </a>
+                <a href="#" onClick={(e) => { e.preventDefault(); alert("📸 Próximamente podrás seguirnos en Instagram 🌿"); }}>
+                  <i className="fab fa-instagram"></i>
+                </a>
+                <a href="#" onClick={(e) => { e.preventDefault(); alert("🐦 Próximamente podrás seguirnos en X (Twitter) 🌾"); }}>
+                  <i className="fab fa-twitter"></i>
+                </a>
+                <a href="#" onClick={(e) => { e.preventDefault(); alert("💬 Próximamente podrás contactarnos por WhatsApp 🍃"); }}>
+                  <i className="fab fa-whatsapp"></i>
+                </a>
               </div>
             </div>
             <div className="footer-section">
