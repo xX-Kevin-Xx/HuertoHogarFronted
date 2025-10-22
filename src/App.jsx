@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import React from "react"
+import { useState } from 'react';
 import logo from './assets/images/Huerto Hogar 1.png';
 import frutasFrescas from './assets/images/Categorias/frutas frescas.png';
 import verdurasOrganicas from './assets/images/Categorias/verduras organicas.png';
