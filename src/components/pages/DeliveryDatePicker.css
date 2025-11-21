@@ -114,7 +114,6 @@
   background: #5a6268;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .delivery-date-picker {
     margin: 10px;
@@ -137,12 +136,11 @@
 }
 
 .dates-container {
-  max-height: 400px; /* ajusta según tu diseño */
+  max-height: 400px;
   overflow-y: auto;
   padding-right: 8px;
 }
 
-/* Scrollbar moderno y discreto */
 .dates-container::-webkit-scrollbar {
   width: 6px;
 }
@@ -162,7 +160,7 @@
   gap: 8px;
   margin-top: 10px;
   position: relative;
-  z-index: 2; /* asegura que esté por encima del contenedor con scroll */
+  z-index: 2;
 }
 
 .time-slot-btn {

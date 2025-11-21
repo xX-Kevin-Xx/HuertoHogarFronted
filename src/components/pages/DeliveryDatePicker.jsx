@@ -5,7 +5,6 @@ const DeliveryDatePicker = ({ onDateSelect, onCancel }) => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedTime, setSelectedTime] = useState(null);
 
-  // Generar fechas disponibles (próximos 6 días)
   const getAvailableDates = () => {
     const dates = [];
     const today = new Date();
@@ -14,7 +13,6 @@ const DeliveryDatePicker = ({ onDateSelect, onCancel }) => {
       const date = new Date(today);
       date.setDate(today.getDate() + i);
       
-      // No entregas domingos
       if (date.getDay() !== 0) {
         dates.push({
           date: date.toLocaleDateString('es-CL'),
@@ -30,7 +28,7 @@ const DeliveryDatePicker = ({ onDateSelect, onCancel }) => {
 
   const handleDateClick = (date) => {
     setSelectedDate(date);
-    setSelectedTime(null); // reinicia hora al cambiar de día
+    setSelectedTime(null);
   };
 
   const handleTimeClick = (slot) => {

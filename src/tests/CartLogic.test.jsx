@@ -17,12 +17,10 @@ test("Permite aumentar y disminuir cantidad de productos en el carrito", () => {
     />
   );
 
-  // Simula aumentar cantidad
   const increaseButton = getByText("+");
   fireEvent.click(increaseButton);
   expect(mockUpdate).toHaveBeenCalledWith(1, 2);
 
-  // Simula disminuir cantidad
   const decreaseButton = getByText("-");
   fireEvent.click(decreaseButton);
   expect(mockUpdate).toHaveBeenCalledWith(1, 0);

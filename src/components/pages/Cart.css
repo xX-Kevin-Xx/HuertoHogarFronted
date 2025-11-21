@@ -1,4 +1,3 @@
-/* Cart.css */
 .cart-overlay {
   position: fixed;
   top: 0;
@@ -218,7 +217,6 @@
   background: #3DA76A;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .cart-modal {
     max-width: 100%;

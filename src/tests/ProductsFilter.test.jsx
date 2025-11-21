@@ -17,16 +17,12 @@ test("Filtra productos por categoría correctamente", () => {
     />
   );
 
-  // Verifica que aparezcan productos de frutas frescas inicialmente
   expect(screen.getByText(/Manzanas Fuji/i)).toBeInTheDocument();
 
-  // Cambia el filtro a "Verduras Orgánicas"
   const button = screen.getByText("Verduras Orgánicas");
   fireEvent.click(button);
 
-  // Espera que aparezca un producto de esa categoría
   expect(screen.getByText(/Zanahorias Orgánicas/i)).toBeInTheDocument();
 
-  // Verifica que ya no aparezcan productos de otras categorías
   expect(screen.queryByText(/Manzanas Fuji/i)).toBeNull();
 });

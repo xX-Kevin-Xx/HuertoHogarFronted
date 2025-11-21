@@ -1,12 +1,8 @@
-/* Products.css - Estilos específicos para la página de productos */
-
-/* Header simplificado para productos */
 .products-header {
   background-color: #2E8B57;
   padding: 15px 0;
 }
 
-/* Estilos para los filtros */
 .filters-container {
   margin: 30px auto;
   padding: 20px 0;

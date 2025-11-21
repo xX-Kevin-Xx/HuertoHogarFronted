@@ -1,4 +1,3 @@
-// Mock básico para evitar errores de react-leaflet en entorno de test
 import React from "react";
 
 export const MapContainer = ({ children }) => <div>{children}</div>;

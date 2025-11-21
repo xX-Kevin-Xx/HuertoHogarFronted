@@ -2,7 +2,6 @@ import React from "react"
 import { useState, useEffect } from 'react';
 import './Products.css';
 
-// Importa las imágenes
 import manzanaFuji from '../../assets/images/Productos/manzana fuji.webp';
 import naranjaValencia from '../../assets/images/Productos/naranja valencia.jpg';
 import zanahorias from '../../assets/images/Productos/zanahorias.webp';
@@ -17,7 +16,7 @@ import Miel from '../../assets/images/Productos/Miel.jpg';
 import Quinoa from '../../assets/images/Productos/Quinoa.jpg';
 import Mantequilla from '../../assets/images/Productos/mantequilla.jpg';
 
-// Base de datos OFICIAL de HuertoHogar
+
 const productsData = [
   {
     id: 'FR001',
@@ -173,7 +172,6 @@ const Products = ({ onBackToHome, onAddToCart, initialCategory, onOpenCart, cart
         </div>
       </header>
 
-      {/* Barra de búsqueda y filtros */}
       <section className="filters-container container">
         <div className="search-bar">
           <input
@@ -198,7 +196,6 @@ const Products = ({ onBackToHome, onAddToCart, initialCategory, onOpenCart, cart
         </div>
       </section>
 
-      {/* Catálogo completo de productos */}
       <section className="products-catalog container">
         <h2 className="section-title">
           {selectedCategory === 'Todos' ? 'Todos Nuestros Productos' : `Productos: ${selectedCategory}`}
@@ -237,8 +234,6 @@ const Products = ({ onBackToHome, onAddToCart, initialCategory, onOpenCart, cart
                   Compartir 🔗
                 </button>
 
-
-                {/* ✅ Botón corregido */}
                 <button
                   className="review-btn"
                   onClick={() => onOpenReviews(product)}

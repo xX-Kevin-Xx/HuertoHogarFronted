@@ -11,7 +11,6 @@ const OrderConfirmation = ({ orderData }) => {
     "Entregado ✅"
   ];
 
-  // Actualiza el estado del pedido cada 5 segundos
   useEffect(() => {
     if (statusIndex < orderStages.length - 1) {
       const timer = setTimeout(() => {

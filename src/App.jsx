@@ -20,6 +20,8 @@ import OrderTracking from "./components/pages/OrderTracking";
 import ReviewsPage from "./components/pages/ReviewsPage"
 import Blog from "./components/pages/Blog";
 import AboutUs from "./components/pages/AboutUs";
+import AdminPanel from "./components/pages/AdminPanel";
+import UsuarioService from "./services/UsuarioService";
 import './App.css'
 
 function App() {
@@ -30,12 +32,10 @@ function App() {
 
 
 
-  // ← NUEVOS ESTADOS PARA PEDIDOS
   const [orders, setOrders] = useState([]);
   const [currentOrder, setCurrentOrder] = useState(null);
   const [checkoutStep, setCheckoutStep] = useState('cart');
 
-  // ← NUEVOS ESTADOS PARA EL CARRITO
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
@@ -46,19 +46,23 @@ function App() {
     console.log(`Filtrando por: ${category}`);
   }
 
-  // Función para manejar login exitoso
   const handleLoginSuccess = (userData) => {
-    setUser({ ...userData, loyaltyPoints: userData.loyaltyPoints || 0 });
-    setCurrentPage('home');
-  };
+  const finalUser = { ...userData, loyaltyPoints: userData.loyaltyPoints || 0 };
+  
+  setUser(finalUser);
 
-  // Función para manejar registro exitoso  
+  if (finalUser.role === "ADMIN") {
+    setCurrentPage("admin");
+  } else {
+    setCurrentPage("home");
+  }
+};
+
   const handleRegisterSuccess = (userData) => {
     setUser({ ...userData, loyaltyPoints: 0 });
     setCurrentPage('home');
   };
 
-  // Función para cerrar sesión
   const handleLogout = () => {
     setUser(null);
   };
@@ -67,11 +71,9 @@ function App() {
     setUser(updatedUserData);
   };
 
-  // Estados para filtrado
   const [selectedCategory, setSelectedCategory] = useState('Todos');
   const [searchTerm, setSearchTerm] = useState('');
 
-  // ← NUEVO: Estado para categoría preseleccionada
   const [preselectedCategory, setPreselectedCategory] = useState('Todos');
 
   const handleCategoryClick = (category) => {
@@ -79,8 +81,6 @@ function App() {
     setCurrentPage('products');
   };
 
-  // --- FUNCIONES DEL CARRITO (DEBEN ESTAR DEFINIDAS ANTES DE RENDERIZAR) ---
-  // Agregar producto al carrito
   const addToCart = (product) => {
     if (!product) return;
 
@@ -88,14 +88,12 @@ function App() {
       const existingItem = prevCart.find(item => item.id === product.id);
 
       if (existingItem) {
-        // Si ya existe, aumentar cantidad
         return prevCart.map(item =>
           item.id === product.id
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
       } else {
-        // Si no existe, agregar nuevo item
         return [...prevCart, {
           id: product.id,
           name: product.name,
@@ -110,12 +108,10 @@ function App() {
     console.log(`Producto ${product.name} agregado al carrito`);
   };
 
-  // Eliminar producto del carrito
   const removeFromCart = (productId) => {
     setCart(prevCart => prevCart.filter(item => item.id !== productId));
   };
 
-  // Modificar cantidad de producto
   const updateQuantity = (productId, newQuantity) => {
     if (newQuantity < 1) {
       removeFromCart(productId);
@@ -131,25 +127,19 @@ function App() {
     );
   };
 
-  // Calcular total del carrito
   const calculateTotal = () => {
     return cart.reduce((total, item) => total + (item.price * item.quantity), 0);
   };
 
-  // Calcular cantidad total de items
   const calculateTotalItems = () => {
     return cart.reduce((total, item) => total + item.quantity, 0);
   };
 
-  // Vaciar carrito
   const clearCart = () => {
     setCart([]);
     setIsCartOpen(false);
   };
 
-  // --- MANEJO DE CHECKOUT Y ENTREGA ---
-
-  // Cuando el usuario presiona "Finalizar Compra"
   const handleCheckout = () => {
     if (!user) {
       alert("Por favor inicia sesión para completar tu compra.");
@@ -157,14 +147,12 @@ function App() {
       setCurrentPage("auth");
       return;
     }
-    // Si aún no seleccionó fecha, mostrar el selector
     if (!selectedDeliveryDate) {
       setIsCartOpen(false);
       setShowDatePicker(true);
       return;
     }
 
-    // Si ya hay una fecha seleccionada, crear el pedido
     const orderData = {
       id: Date.now(),
       user: { name: user?.name || "Cliente HuertoHogar" },
@@ -182,13 +170,10 @@ function App() {
       ]
     };
 
-    // Guardar el pedido y limpiar carrito
     setOrders(prev => [...prev, orderData]);
     setCurrentOrder(orderData);
-    // Calcular puntos (1 punto por cada $1000 CLP gastados)
     const earnedPoints = Math.floor(orderData.total / 1000);
 
-    // Sumar los puntos al usuario actual
     setUser(prevUser => ({
       ...prevUser,
       loyaltyPoints: (prevUser?.loyaltyPoints || 0) + earnedPoints
@@ -199,33 +184,24 @@ function App() {
     setShowDatePicker(false);
     setSelectedDeliveryDate(null);
 
-    // 🔽 ANTES: mostraba seguimiento directo
-    // setCurrentPage("order-confirmation");
-
-    // ✅ AHORA: muestra la boleta digital primero
     setCurrentPage("order-receipt");
 
-    // Simular las actualizaciones en tiempo real
     simulateOrderUpdates(orderData.id);
   };
 
 
-  // Cuando el usuario elige una fecha/hora
   const handleDateSelection = (deliveryInfo) => {
     setSelectedDeliveryDate(deliveryInfo);
     setShowDatePicker(false);
     setIsCartOpen(true);
   };
 
-  // Si cancela el selector de fecha
   const handleCancelDateSelection = () => {
     setShowDatePicker(false);
     setIsCartOpen(true);
   };
 
-  // --- SEGUIMIENTO AUTOMÁTICO DE ESTADOS ---
   const simulateOrderUpdates = (orderId) => {
-    // Preparación (10 segundos)
     setTimeout(() => {
       setOrders(prev => prev.map(order =>
         order.id === orderId
@@ -246,7 +222,6 @@ function App() {
       ));
     }, 10000);
 
-    // En camino (20 segundos)
     setTimeout(() => {
       setOrders(prev => prev.map(order =>
         order.id === orderId
@@ -267,7 +242,6 @@ function App() {
       ));
     }, 20000);
 
-    // Entregado (30 segundos)
     setTimeout(() => {
       setOrders(prev => prev.map(order =>
         order.id === orderId
@@ -304,8 +278,19 @@ function App() {
 
 
 
-  // --- Renderizado de contenido según currentPage (ya no usamos "returns" tempranos) ---
   const renderContent = () => {
+    if (user && user.role === "ADMIN" && currentPage === "admin") {
+      return (
+        <AdminPanel
+          onBackToHome={() => setCurrentPage("home")}
+          onLogout={() => {
+            UsuarioService.logout();   // <-- elimina token y usuario
+            setUser(null);
+            setCurrentPage("auth");
+          }}
+        />
+      );
+    }
     if (currentPage === 'auth') {
       return (
         <Auth
@@ -321,7 +306,7 @@ function App() {
         <UserProfile
           user={user}
           onBackToHome={() => setCurrentPage('home')}
-          onUpdateProfile={setUser} // ← Para actualizar datos
+          onUpdateProfile={setUser}
         />
       );
     }
@@ -383,10 +368,9 @@ function App() {
     }
 
     if (currentPage === 'about') {
-  return <AboutUs onBackToHome={() => setCurrentPage('home')} />;
-}
+      return <AboutUs onBackToHome={() => setCurrentPage('home')} />;
+    }
 
-    // Default: home
     return (
       <>
         <header>
@@ -435,24 +419,51 @@ function App() {
                           <i className="fas fa-user"></i>
                           <span>Hola, {user.name}</span>
                         </span>
+
                         <div className="user-dropdown">
-                          <button className="dropdown-item" onClick={() => setCurrentPage('profile')}>
+
+                          {user.role === "ADMIN" && (
+                            <button
+                              className="dropdown-item"
+                              onClick={() => setCurrentPage("admin")}
+                            >
+                              Panel Administrador
+                            </button>
+                          )}
+
+                          <button
+                            className="dropdown-item"
+                            onClick={() => setCurrentPage('profile')}
+                          >
                             Mi Perfil
                           </button>
-                          <button className="dropdown-item" onClick={handleLogout}>
+
+                          <button
+                            className="dropdown-item"
+                            onClick={() => {
+                              UsuarioService.logout();
+                              setUser(null);
+                              setCurrentPage("auth");
+                            }}
+                          >
                             Cerrar Sesión
                           </button>
                         </div>
                       </div>
                     ) : (
-                      <a href="#" className="user-link" onClick={(e) => {
-                        e.preventDefault();
-                        setCurrentPage('auth');
-                      }}>
+                      <a
+                        href="#"
+                        className="user-link"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setCurrentPage('auth');
+                        }}
+                      >
                         <i className="fas fa-user"></i>
                         <span>Cuenta</span>
                       </a>
                     )}
+
                   </li>
                 </ul>
               </nav>
@@ -485,7 +496,6 @@ function App() {
           </div>
         </section>
 
-        {/* Categorías clickeables */}
         <section className="categories container">
           <h2 className="section-title">Nuestras Categorías</h2>
           <div className="category-grid">
@@ -656,12 +666,10 @@ function App() {
     );
   };
 
-  // --- RETURN PRINCIPAL: contenido + carrito (si está abierto) ---
   return (
     <div>
       {renderContent()}
 
-      {/* ← Carrito: renderizado global */}
       {isCartOpen && (
         <Cart
           cart={cart}
@@ -669,12 +677,11 @@ function App() {
           onRemoveFromCart={removeFromCart}
           onClearCart={clearCart}
           onCloseCart={() => setIsCartOpen(false)}
-          onCheckout={handleCheckout} // ← Ahora abre el date picker primero
+          onCheckout={handleCheckout}
           selectedDeliveryDate={selectedDeliveryDate}
         />
       )}
 
-      {/* ← Selector de fecha de entrega */}
       {showDatePicker && (
         <div className="modal-overlay">
           <DeliveryDatePicker

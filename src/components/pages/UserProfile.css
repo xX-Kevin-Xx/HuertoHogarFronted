@@ -94,7 +94,6 @@
   transform: translateY(-2px);
 }
 
-/* Reutilizar el botón de volver de Auth */
 .back-home-btn {
   position: absolute;
   top: 20px;
