@@ -1,0 +1,120 @@
+
+.formulario-container {
+  max-width: 650px;
+  margin: 50px auto;
+  background: #f8fdf7; 
+  padding: 30px;
+  border-radius: 18px;
+  border: 2px solid #a1d99b; 
+  box-shadow: 0 6px 15px rgba(35, 78, 49, 0.15);
+  animation: fadeIn 0.4s ease;
+}
+
+
+.formulario-container h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #2e8b57;
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+
+.formulario-producto {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.formulario-producto label {
+  font-weight: bold;
+  color: #1f5c3a;
+  font-size: 15px;
+}
+
+.formulario-producto input,
+.formulario-producto textarea,
+.formulario-producto select {
+  color: #000000 !important;    
+  background-color: #ffffff;     
+  padding: 12px;
+  border: 2px solid #c8e6c9;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: 0.2s ease;
+}
+
+
+.formulario-producto input:focus,
+.formulario-producto textarea:focus,
+.formulario-producto select:focus {
+  border-color: #2e8b57;
+  box-shadow: 0 0 5px rgba(46, 139, 87, 0.4);
+  outline: none;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+
+.btn-save {
+  background-color: #2e8b57;
+  color: white;
+  padding: 12px;
+  border: none;
+  font-size: 17px;
+  border-radius: 12px;
+  cursor: pointer;
+  margin-top: 5px;
+  font-weight: bold;
+  transition: 0.2s ease-in-out;
+}
+
+.btn-save:hover {
+  background-color: #276f49;
+}
+
+.btn-cancel {
+  background-color: #e05b5b;
+  color: white;
+  padding: 10px;
+  border: none;
+  font-size: 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: 0.2s ease-in-out;
+}
+
+.btn-cancel:hover {
+  background-color: #c74747;
+}
+
+
+.preview-img {
+  margin-top: 25px;
+  text-align: center;
+}
+
+.preview-img p {
+  font-size: 15px;
+  color: #1f5c3a;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.preview-img img {
+  max-width: 230px;
+  border-radius: 14px;
+  border: 3px solid #c8e6c9;
+  box-shadow: 0 4px 10px rgba(60, 90, 60, 0.25);
+}
+
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

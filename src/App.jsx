@@ -1,5 +1,4 @@
-import React from "react"
-import { useState } from 'react';
+import React, { useState, useEffect } from "react";
 import logo from './assets/images/Huerto Hogar 1.png';
 import frutasFrescas from './assets/images/Categorias/frutas frescas.png';
 import verdurasOrganicas from './assets/images/Categorias/verduras organicas.png';
@@ -30,7 +29,21 @@ function App() {
   const [user, setUser] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
+  useEffect(() => {
+  const token = localStorage.getItem("token");
+  const savedUser = localStorage.getItem("user");
 
+  if (token && savedUser) {
+    const parsedUser = JSON.parse(savedUser);
+    setUser(parsedUser);
+
+    if (parsedUser.role === "ADMIN") {
+      setCurrentPage("admin");
+    } else {
+      setCurrentPage("home");
+    }
+  }
+}, []);
 
   const [orders, setOrders] = useState([]);
   const [currentOrder, setCurrentOrder] = useState(null);
@@ -46,9 +59,19 @@ function App() {
     console.log(`Filtrando por: ${category}`);
   }
 
-  const handleLoginSuccess = (userData) => {
-  const finalUser = { ...userData, loyaltyPoints: userData.loyaltyPoints || 0 };
-  
+  const handleLoginSuccess = (data) => {
+
+  const finalUser = {
+    name: data.nombre,
+    email: data.correo,
+    role: data.rol,
+    loyaltyPoints: 0
+  };
+
+  localStorage.setItem("token", data.token);
+
+  localStorage.setItem("user", JSON.stringify(finalUser));
+
   setUser(finalUser);
 
   if (finalUser.role === "ADMIN") {
@@ -64,8 +87,11 @@ function App() {
   };
 
   const handleLogout = () => {
-    setUser(null);
-  };
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  setUser(null);
+  setCurrentPage("auth"); 
+};
 
   const handleUpdateProfile = (updatedUserData) => {
     setUser(updatedUserData);
@@ -665,6 +691,7 @@ function App() {
       </>
     );
   };
+
 
   return (
     <div>

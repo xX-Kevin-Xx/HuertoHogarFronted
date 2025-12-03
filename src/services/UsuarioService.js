@@ -18,37 +18,24 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-
 const login = async (correo, password) => {
-  const response = await api.post("/auth/login", {
-    correo,
-    password,
-  });
-
-  localStorage.setItem("token", response.data.token);
-
-  localStorage.setItem("user", JSON.stringify({
-    nombre: response.data.nombre,
-    correo: response.data.correo,
-    rol: response.data.rol
-  }));
-
-  return response;
+  return api.post("/auth/login", { correo, password });
 };
 
 const register = (usuario) => {
-  return api.post("/auth/register", {
-    nombre: usuario.nombre,
-    correo: usuario.correo,
-    password: usuario.password,
-    telefono: usuario.telefono,
-    direccion: usuario.direccion,
-    rol: "USER",
-  });
+  return api.post("/auth/register", usuario);
 };
 
 const getUsuarios = () => {
   return api.get("/api/usuarios");
+};
+
+const updateUsuario = (id, usuario) => {
+  return api.put(`/api/usuarios/${id}`, usuario);
+};
+
+const deleteUsuario = (id) => {
+  return api.delete(`/api/usuarios/${id}`);
 };
 
 const logout = () => {
@@ -60,5 +47,7 @@ export default {
   login,
   register,
   getUsuarios,
+  updateUsuario,   
+  deleteUsuario,   
   logout,
 };

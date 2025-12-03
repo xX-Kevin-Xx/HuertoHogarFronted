@@ -14,7 +14,13 @@ api.interceptors.request.use((config) => {
 
 const ProductoService = {
   getAll: () => api.get(""),
+
   getByCategoria: (categoria) => api.get(`/categoria/${categoria}`),
+
+  getById: (id) => api.get(`/${id}`),
+  create: (producto) => api.post("", producto),
+  update: (id, producto) => api.put(`/${id}`, producto),
+  delete: (id) => api.delete(`/${id}`)
 };
 
 export default ProductoService;

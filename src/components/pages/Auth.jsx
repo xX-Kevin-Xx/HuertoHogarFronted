@@ -29,16 +29,32 @@ const Auth = ({ onBackToHome, onLoginSuccess }) => {
 
   try {
     const response = await UsuarioService.login(formData.email, formData.password);
+
     const data = response.data;
+    console.log("📌 DATA RECIBIDA DEL BACKEND:", data);
 
     localStorage.setItem("token", data.token);
 
+    localStorage.setItem(
+      "user",
+      JSON.stringify({
+        id: data.id || null,
+        nombre: data.nombre,
+        correo: data.correo,
+        rol: data.rol,
+        telefono: data.telefono,
+        direccion: data.direccion
+      })
+    );
+
     onLoginSuccess({
-      name: data.nombre,
-      email: data.correo,
-      role: data.rol,
+      id: data.id || null,
+      nombre: data.nombre,
+      correo: data.correo,
+      rol: data.rol,
       telefono: data.telefono,
       direccion: data.direccion,
+      token: data.token
     });
 
     setShowLoginError(false);
